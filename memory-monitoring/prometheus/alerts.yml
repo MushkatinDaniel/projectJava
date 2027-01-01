@@ -1,0 +1,31 @@
+groups:
+  - name: memory-demo
+    rules:
+      - alert: HighHeapUsage
+        expr: |
+          sum by (instance) (jvm_memory_used_bytes{job="memory-demo", area="heap"})
+            / sum by (instance) (jvm_memory_max_bytes{job="memory-demo", area="heap"}) > 0.8
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Heap заполнен более чем на 80%"
+          description: "{{ $labels.instance }}: занято {{ $value | humanizePercentage }}"
+
+      - alert: HighErrorRate
+        expr: sum(rate(http_server_requests_seconds_count{job="memory-demo", status=~"5.."}[1m])) > 0.5
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Много ответов 5xx"
+          description: "{{ $value | humanize }} ошибок в секунду"
+
+      - alert: ApplicationDown
+        expr: up{job="memory-demo"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Приложение недоступно"
+          description: "Prometheus не может собрать метрики с {{ $labels.instance }}"
