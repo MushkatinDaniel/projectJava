@@ -1,0 +1,16 @@
+filebeat.inputs:
+  - type: filestream
+    id: springboot-logs
+    paths:
+      - /logs/*.log
+    # Иначе маленькие файлы (меньше 1 КБ) могут не читаться
+    prospector.scanner.fingerprint.enabled: false
+    file_identity.native: ~
+    parsers:
+      - ndjson:
+          target: ""
+          overwrite_keys: true
+          add_error_key: true
+
+output.logstash:
+  hosts: ["logstash:5044"]
